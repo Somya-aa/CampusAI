@@ -2,7 +2,7 @@
 <html lang="en">
     <head>
         <meta charset="UTF-8">
-        <meta name="vieport" content="width=device-width, initial-scale=1.0">
+        <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
         <title>CampusAI</title>
 
@@ -81,14 +81,18 @@
     const clearButton = document.getElementById("clearButton");
 
 
+    let isLoading = false;
+
     askButton.addEventListener("click", async function() {
 
-        const question = questionInput.value;
+        const question = questionInput.value.trim();
 
-
-        if (question.trim() === "") {
+        if (isLoading || question === "") {
             return;
         }
+
+        isLoading = true;
+        askButton.disabled = true;
 
         const userMessage = document.createElement("div");
 
@@ -134,7 +138,7 @@
 
             const data = await response.json();
 
-            aiMessage.innerHTML = marked.parse(data.answer);
+            aiMessage.innerHTML = marked.parse(data.answer || "Sorry, something went wrong.");
             chatContainer.scrollTop = chatContainer.scrollHeight;
 
         } catch (error) {
@@ -142,9 +146,13 @@
 
             aiMessage.innerHTML = "Sorry, something went wrong. Please try again.";
             chatContainer.scrollTop = chatContainer.scrollHeight;
-    }
-    
-});
+        } finally {
+            isLoading = false;
+            askButton.disabled = false;
+            questionInput.focus();
+        }
+
+    });
 
     clearButton.addEventListener("click", async function() {
 
