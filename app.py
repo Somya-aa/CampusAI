@@ -7,7 +7,8 @@ from google import genai
 load_dotenv()
 
 app = Flask(__name__)
-app.secret_key = "campusai-secret-key"
+app.secret_key = os.getenv("FLASK_SECRET_KEY", "campusai-secret-key")
+MAX_HISTORY = 16
 
 api_key = os.getenv("GEMINI_API_KEY")
 client = genai.Client(api_key=api_key)
@@ -20,44 +21,49 @@ def home():
 
 @app.route("/ask", methods=["POST"])
 def ask():
-    data = request.get_json()
+    data = request.get_json(silent=True) or {}
+    question = (data.get("question") or "").strip()
 
-    question = data.get("question")
+    if not question:
+        return jsonify({
+            "answer": "Please enter a question."
+        }), 400
 
-    conversation = session.get("conversation", [])
+    conversation = list(session.get("conversation", []))
 
     conversation.append({
-    "role": "user",
-    "parts": [
-        {"text": question}
+        "role": "user",
+        "parts": [
+            {"text": question}
         ]
     })
 
     try:
         response = client.models.generate_content(
-        model="gemini-3.5-flash",
-        contents=conversation
-    )
+            model="gemini-3.5-flash",
+            contents=conversation[-MAX_HISTORY:]
+        )
 
     except Exception as e:
         print("Gemini Error:", e)
 
         return jsonify({
-           "answer": "Sorry, I'm temporarily unavailable. Please try again."
-        })
-    
+            "answer": "Sorry, I'm temporarily unavailable. Please try again."
+        }), 500
+
+    answer_text = response.text or "Sorry, I couldn't generate a response."
 
     conversation.append({
-    "role": "model",
-    "parts": [
-        {"text": response.text}
+        "role": "model",
+        "parts": [
+            {"text": answer_text}
         ]
     })
 
-    session["conversation"] = conversation
+    session["conversation"] = conversation[-MAX_HISTORY:]
 
     return jsonify({
-        "answer": response.text
+        "answer": answer_text
     })
 
 @app.route("/clear", methods=["POST"])
