@@ -389,3 +389,88 @@ body {
 .clear-button:hover {
     background: #f3f4f6;
 }
+
+/* Dark Mode */
+
+body.dark-mode {
+    background: #111827;
+}
+
+body.dark-mode .app-container {
+    background: #1f2937;
+}
+
+body.dark-mode .header,
+body.dark-mode .input-area {
+    background: #1f2937;
+    border-color: #374151;
+}
+
+body.dark-mode .header-text h1 {
+    color: #f9fafb;
+}
+
+body.dark-mode .header-text p {
+    color: #9ca3af;
+}
+
+body.dark-mode .welcome-message {
+    background: #273449;
+    border-color: #374151;
+    color: #f9fafb;
+}
+
+body.dark-mode .ai-message {
+    background: #374151;
+    color: #f9fafb;
+}
+
+body.dark-mode .input-area input {
+    background: #111827;
+    border-color: #4b5563;
+    color: #f9fafb;
+}
+
+body.dark-mode .input-area input::placeholder {
+    color: #9ca3af;
+}
+
+body.dark-mode .clear-button,
+body.dark-mode .theme-button {
+    background: #374151;
+    border-color: #4b5563;
+    color: #f9fafb;
+}
+
+body.dark-mode .clear-button:hover,
+body.dark-mode .theme-button:hover {
+    background: #4b5563;
+}
+
+body.dark-mode .ai-message code {
+    background: #4b5563;
+    color: #f9fafb;
+}
+
+body.dark-mode .ai-message pre {
+    background: #111827;
+}
+
+body.dark-mode .bot-icon,
+body.dark-mode .logo {
+    background: #374151;
+}
+
+.theme-button {
+    padding: 8px 12px;
+    border: 1px solid #d1d5db;
+    border-radius: 8px;
+    background: white;
+    color: #374151;
+    cursor: pointer;
+    font-size: 14px;
+}
+
+.theme-button:hover {
+    background: #f3f4f6;
+}
