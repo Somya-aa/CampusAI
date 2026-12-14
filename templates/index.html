@@ -49,6 +49,11 @@
                         Ask me anything about your studies,
                         programming, or college life.
                     </p>
+                    <div class="prompt-chips">
+                        <button type="button" class="prompt-chip" data-prompt="Make a 5-day exam study plan for me">📅 Make a study plan</button>
+                        <button type="button" class="prompt-chip" data-prompt="Explain recursion simply with a Python example">💻 Explain a coding concept</button>
+                        <button type="button" class="prompt-chip" data-prompt="How should I structure lecture notes for quick revision?">📝 Tips to summarize notes</button>
+                    </div>
                 </div>
             </div>
 
@@ -99,6 +104,79 @@
 
     let isLoading = false;
 
+    function createCopyButton(rawText) {
+        const copyBtn = document.createElement("button");
+        copyBtn.type = "button";
+        copyBtn.className = "copy-button";
+        copyBtn.textContent = "Copy";
+        copyBtn.addEventListener("click", async function () {
+            try {
+                await navigator.clipboard.writeText(rawText);
+                copyBtn.textContent = "Copied!";
+                setTimeout(() => { copyBtn.textContent = "Copy"; }, 1500);
+            } catch (err) {
+                console.error("Copy failed:", err);
+            }
+        });
+        return copyBtn;
+    }
+
+    function renderAiMessage(aiMessage, rawText) {
+        aiMessage.innerHTML = "";
+        const content = document.createElement("div");
+        content.className = "ai-content";
+        content.innerHTML = marked.parse(rawText);
+        aiMessage.appendChild(content);
+        aiMessage.appendChild(createCopyButton(rawText));
+    }
+
+    function appendMessage(role, text) {
+        if (role === "user") {
+            const userMessage = document.createElement("div");
+            userMessage.className = "user-message";
+            userMessage.textContent = text;
+            chatMessages.appendChild(userMessage);
+            return userMessage;
+        }
+        const aiMessage = document.createElement("div");
+        aiMessage.className = "ai-message";
+        renderAiMessage(aiMessage, text);
+        chatMessages.appendChild(aiMessage);
+        return aiMessage;
+    }
+
+    async function loadHistory() {
+        try {
+            const response = await fetch("/history");
+            if (!response.ok) {
+                return;
+            }
+            const data = await response.json();
+            const history = Array.isArray(data.history) ? data.history : [];
+            history.forEach(function (entry) {
+                const text = entry && entry.parts && entry.parts[0] ? entry.parts[0].text : "";
+                if (text) {
+                    appendMessage(entry.role, text);
+                }
+            });
+            chatContainer.scrollTop = chatContainer.scrollHeight;
+        } catch (err) {
+            console.error("Failed to load history:", err);
+        }
+    }
+
+    loadHistory();
+
+    document.querySelectorAll(".prompt-chip").forEach(function (chip) {
+        chip.addEventListener("click", function () {
+            if (isLoading) {
+                return;
+            }
+            questionInput.value = chip.dataset.prompt || "";
+            askButton.click();
+        });
+    });
+
     askButton.addEventListener("click", async function() {
 
         const question = questionInput.value.trim();
@@ -110,13 +188,7 @@
         isLoading = true;
         askButton.disabled = true;
 
-        const userMessage = document.createElement("div");
-
-        userMessage.className = "user-message";
-
-        userMessage.textContent = question;
-
-        chatMessages.appendChild(userMessage);
+        appendMessage("user", question);
 
         chatContainer.scrollTop = chatContainer.scrollHeight;
 
@@ -154,7 +226,7 @@
 
             const data = await response.json();
 
-            aiMessage.innerHTML = marked.parse(data.answer || "Sorry, something went wrong.");
+            renderAiMessage(aiMessage, data.answer || "Sorry, something went wrong.");
             chatContainer.scrollTop = chatContainer.scrollHeight;
 
         } catch (error) {

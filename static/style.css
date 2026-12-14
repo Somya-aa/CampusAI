@@ -474,3 +474,63 @@ body.dark-mode .logo {
 .theme-button:hover {
     background: #f3f4f6;
 }
+
+/* ---------- STARTER PROMPT CHIPS ---------- */
+
+.prompt-chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-top: 12px;
+}
+
+.prompt-chip {
+    padding: 6px 12px;
+    border: 1px solid #c7d2fe;
+    border-radius: 999px;
+    background: #eef2ff;
+    color: #4338ca;
+    font-size: 13px;
+    cursor: pointer;
+}
+
+.prompt-chip:hover {
+    background: #e0e7ff;
+}
+
+body.dark-mode .prompt-chip {
+    background: #374151;
+    border-color: #4b5563;
+    color: #e0e7ff;
+}
+
+body.dark-mode .prompt-chip:hover {
+    background: #4b5563;
+}
+
+/* ---------- COPY BUTTON ---------- */
+
+.copy-button {
+    margin-top: 10px;
+    padding: 4px 10px;
+    border: 1px solid #cbd5e1;
+    border-radius: 6px;
+    background: white;
+    color: #475569;
+    font-size: 12px;
+    cursor: pointer;
+}
+
+.copy-button:hover {
+    background: #e2e8f0;
+}
+
+body.dark-mode .copy-button {
+    background: #1f2937;
+    border-color: #4b5563;
+    color: #e5e7eb;
+}
+
+body.dark-mode .copy-button:hover {
+    background: #111827;
+}
