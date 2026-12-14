@@ -9,6 +9,11 @@ load_dotenv()
 app = Flask(__name__)
 app.secret_key = os.getenv("FLASK_SECRET_KEY", "campusai-secret-key")
 MAX_HISTORY = 16
+SYSTEM_INSTRUCTION = (
+    "You are CampusAI, a helpful, friendly college assistant. "
+    "Help students with studies, programming, exam prep, and campus life. "
+    "Give clear, concise explanations and use Markdown formatting when helpful."
+)
 
 api_key = os.getenv("GEMINI_API_KEY")
 client = genai.Client(api_key=api_key)
@@ -17,6 +22,13 @@ client = genai.Client(api_key=api_key)
 @app.route("/")
 def home():
     return render_template("index.html")
+
+
+@app.route("/history", methods=["GET"])
+def get_history():
+    return jsonify({
+        "history": session.get("conversation", [])
+    })
 
 
 @app.route("/ask", methods=["POST"])
@@ -41,7 +53,10 @@ def ask():
     try:
         response = client.models.generate_content(
             model="gemini-3.5-flash",
-            contents=conversation[-MAX_HISTORY:]
+            contents=conversation[-MAX_HISTORY:],
+            config=genai.types.GenerateContentConfig(
+                system_instruction=SYSTEM_INSTRUCTION
+            ),
         )
 
     except Exception as e:
