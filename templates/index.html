@@ -92,14 +92,19 @@
 
     
 
+    const THEME_STORAGE_KEY = "campusai-dark-mode";
+
+    function applyTheme(isDarkMode) {
+        document.body.classList.toggle("dark-mode", isDarkMode);
+        themeButton.textContent = isDarkMode ? "☀️ Light Mode" : "🌙 Dark Mode";
+    }
+
+    applyTheme(localStorage.getItem(THEME_STORAGE_KEY) === "true");
+
     themeButton.addEventListener("click", function () {
-
-    document.body.classList.toggle("dark-mode");
-
-    const isDarkMode = document.body.classList.contains("dark-mode");
-
-    themeButton.textContent = isDarkMode ? "☀️ Light Mode" : "🌙 Dark Mode";
-
+        const isDarkMode = !document.body.classList.contains("dark-mode");
+        applyTheme(isDarkMode);
+        localStorage.setItem(THEME_STORAGE_KEY, String(isDarkMode));
     });
 
     let isLoading = false;

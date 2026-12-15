@@ -420,6 +420,14 @@ body.dark-mode .welcome-message {
     color: #f9fafb;
 }
 
+body.dark-mode .message-content h2 {
+    color: #f9fafb;
+}
+
+body.dark-mode .message-content p {
+    color: #d1d5db;
+}
+
 body.dark-mode .ai-message {
     background: #374151;
     color: #f9fafb;
@@ -462,6 +470,7 @@ body.dark-mode .logo {
 }
 
 .theme-button {
+    margin-left: 8px;
     padding: 8px 12px;
     border: 1px solid #d1d5db;
     border-radius: 8px;
