@@ -50,11 +50,11 @@ cd CampusAI
 2. **Create and activate a virtual environment**
 
 ```bash
-# Windows
+# For Windows
 python -m venv venv
 venv\Scripts\activate
 
-# macOS / Linux
+# For macOS / Linux
 python3 -m venv venv
 source venv/bin/activate
 ```
